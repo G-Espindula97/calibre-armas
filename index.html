@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibre Armas & Munições</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --bg2:#121214; --line:#26262a; --txt:#ecebe6; --mut:#8d8c86;
+  --brass:#c9a24a; --brass2:#f0d38a; --copper:#b8643a; --red:#d0392b;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+body.pre .hero .copy,body.pre .stage,body.pre .prog{visibility:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.display{font-family:"Bebas Neue",Impact,sans-serif;letter-spacing:.02em;line-height:.88;font-weight:400}
+.brass{color:var(--brass)}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+@media(max-width:700px){.wrap{padding:0 16px}}
+
+/* grain */
+.grain{position:fixed;inset:-50%;pointer-events:none;z-index:90;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,4%)}}
+
+/* cursor */
+.cursor{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:100;transition:width .25s,height .25s,margin .25s;mix-blend-mode:difference}
+.cursor svg{width:100%;height:100%}
+.cursor.big{width:80px;height:80px;margin:-40px 0 0 -40px}
+@media(hover:none){.cursor{display:none}}
+
+/* loader */
+.loader{position:fixed;inset:0;background:var(--bg);z-index:200;display:grid;place-items:center}
+.loader .count{font-size:22vw;color:transparent;-webkit-text-stroke:1px var(--brass)}
+.loader .bar{position:absolute;bottom:0;left:0;height:3px;background:var(--brass);width:0}
+
+/* age gate */
+.gate{position:fixed;inset:0;z-index:150;background:rgba(5,5,6,.92);backdrop-filter:blur(10px);display:none;place-items:center;padding:16px}
+.gate.on{display:grid}
+.gate .box{max-width:460px;border:1px solid var(--line);background:var(--bg2);padding:40px;text-align:center;border-radius:4px}
+.gate h3{font-size:44px;margin-bottom:12px}
+.gate p{color:var(--mut);font-size:14px;line-height:1.6;margin-bottom:28px}
+.gate .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border:1px solid var(--brass);color:var(--bg);background:var(--brass);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-radius:2px;position:relative;overflow:hidden;transition:color .35s}
+.btn::before{content:"";position:absolute;inset:0;background:var(--txt);transform:translateY(101%);transition:transform .35s cubic-bezier(.7,0,.2,1)}
+.btn:hover::before{transform:none}
+.btn span{position:relative}
+.btn.ghost{background:transparent;color:var(--txt);border-color:var(--line)}
+.btn.ghost:hover{color:var(--bg)}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:22px 0;transition:background .3s,padding .3s}
+nav.solid{background:rgba(10,10,11,.85);backdrop-filter:blur(12px);padding:14px 0;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:30px;display:flex;align-items:center;gap:10px}
+.logo i{width:10px;height:10px;border-radius:50%;background:var(--brass);box-shadow:0 0 18px var(--brass)}
+nav ul{display:flex;gap:34px;list-style:none;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+nav ul a:hover{color:var(--txt)}
+.qbtn{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);padding:10px 16px;border-radius:2px}
+.qbtn b{background:var(--brass);color:var(--bg);min-width:22px;height:22px;border-radius:11px;display:grid;place-items:center;font-size:12px}
+@media(max-width:900px){nav ul{display:none}}
+
+/* hero */
+.hero{height:100vh;position:relative;overflow:hidden;display:flex;align-items:center;user-select:none;-webkit-user-select:none}
+.hero .glow{position:absolute;width:70vw;height:70vw;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(201,162,74,.18),transparent 60%);filter:blur(20px)}
+.hero .grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.25;mask-image:radial-gradient(circle at center,#000,transparent 70%)}
+.hero .wrap{position:relative;width:100%;display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:20px}
+.slides{position:relative;height:2.95em;font-size:clamp(56px,8vw,140px)}
+.sl{position:absolute;left:0;top:0;font-size:1em;font-weight:400;white-space:nowrap}
+.sl .ln{display:block;overflow:hidden;padding-top:.14em;margin-top:-.14em}
+.sl .ln span{display:inline-block}
+.sl .outline{color:transparent;-webkit-text-stroke:1.5px var(--txt)}
+.stage{position:relative}
+.hudbox{position:absolute;bottom:6%;left:6%;text-align:left;border-left:2px solid var(--brass);padding-left:14px;pointer-events:none;z-index:2}
+.hud-l{font-size:11px;letter-spacing:.25em;color:var(--mut);text-transform:uppercase}
+.hud-n{font-size:64px;color:var(--brass);line-height:1;display:inline-block}
+.hud-s{font-size:11px;letter-spacing:.25em;text-transform:uppercase}
+.hud-s.warn{color:var(--red)}
+.heroflash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 75% 40%,rgba(255,190,90,.5),transparent 55%);mix-blend-mode:screen}
+/* hero: pistola fotográfica em camadas */
+.pg{position:relative;width:100%;aspect-ratio:1600/1024;cursor:pointer;margin-left:-4%}
+.pg-in{position:absolute;inset:0;transform-origin:78% 62%;filter:drop-shadow(0 40px 40px rgba(0,0,0,.75)) contrast(1.08) brightness(1) sepia(0);will-change:transform,filter}
+.pg img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.pg-frame{clip-path:inset(19.9% 0 7.9% 0)}
+.pg-slide{clip-path:inset(0 0 80.1% 0);will-change:transform}
+.pg-mag{position:absolute;inset:0}
+.pg-mag img{clip-path:inset(92% 0 0 0)}
+.pg-mag i{position:absolute;left:70%;width:16.5%;top:52%;height:41%;background:linear-gradient(90deg,#0c0c0e,#2a2b2f 45%,#121214);border-radius:3px;transform:skewX(15deg);transform-origin:50% 100%}
+.pg-mag i:after{content:"";position:absolute;left:12%;right:12%;top:-3%;height:6%;border-radius:3px;background:linear-gradient(#f2d488,#a87c2c)}
+.pg-barrel{position:absolute;left:6.6%;top:6.5%;width:34%;height:12%;border-radius:4px;background:linear-gradient(#55575d,#1b1c1f 55%,#0b0b0c)}
+.pg-pt{position:absolute;width:0;height:0}
+.pg-light{position:absolute;inset:-20%;pointer-events:none;opacity:0;background:radial-gradient(circle at 18% 28%,rgba(255,170,70,.55),transparent 50%);mix-blend-mode:screen}
+.fxc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fx2d{z-index:3} #fx3d{z-index:4}
+.prog{position:absolute;left:32px;bottom:34px;font-size:12px;letter-spacing:.2em;color:var(--mut);display:flex;align-items:center;gap:12px}
+.prog span{color:var(--txt)}
+.prog i{width:120px;height:1px;background:var(--line);position:relative}
+.prog b{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--brass)}
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:0}
+  .stage{order:-1;margin-top:50px}
+  #gun{width:100%;margin:0}
+  .slides{font-size:clamp(46px,13vw,90px)}
+  .hero .sub{margin-top:14px;font-size:14px}
+  .hero .ctas{margin-top:20px}
+  .hud-n{font-size:38px}
+  .prog{display:none}
+}
+/* anatomia */
+/* ---- vídeos reais ---- */
+.bgvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.hero .bgvid{transform:scaleX(-1) scale(1.08);filter:contrast(1.15) saturate(.85) brightness(.8)}
+.hero .vshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0a0a0b 0%,rgba(10,10,11,.85) 30%,rgba(10,10,11,.15) 65%,rgba(10,10,11,.55)),linear-gradient(0deg,#0a0a0b 0%,transparent 30%)}
+.hero.vid .stage{min-height:70vh}
+.cine{height:100vh;position:relative;overflow:hidden;background:#000}
+.cine .bgvid{filter:contrast(1.1) brightness(.85);opacity:0}
+.cine .shade{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85)),linear-gradient(0deg,#000,transparent 35%)}
+.cine .cap{position:absolute;left:6vw;bottom:10vh;z-index:2}
+.cine .cap h2{font-size:clamp(56px,10vw,150px);line-height:.85;margin:0}
+.cine .cap p{color:var(--mut);max-width:380px;margin-top:14px;line-height:1.6}
+.cine .cap .eyebrow{margin-bottom:10px}
+.cine .capB{opacity:0}
+.cine .shot{position:absolute;inset:0;background:radial-gradient(circle at 60% 45%,rgba(255,200,110,.55),transparent 50%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+.anat{height:100vh;display:flex;align-items:center;overflow:hidden}
+.anat-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;width:100%}
+.anat-p{color:var(--mut);line-height:1.7;max-width:420px}
+.anat svg{width:100%;max-height:82vh;overflow:visible}
+@media(max-width:900px){.anat-grid{grid-template-columns:1fr;gap:10px}.anat svg{max-height:58vh}.anat .sec-title{margin-bottom:10px}}
+.hero .sub{margin-top:28px;max-width:440px;color:var(--mut);line-height:1.7;font-size:16px}
+.hero .ctas{margin-top:36px;display:flex;gap:14px;flex-wrap:wrap}
+.cart-stage{position:relative;height:80vh;display:grid;place-items:center}
+.cart-stage svg{height:100%;max-height:640px;overflow:visible;filter:drop-shadow(0 40px 60px rgba(0,0,0,.6))}
+.ring{position:absolute;border:1px solid rgba(201,162,74,.35);border-radius:50%}
+.r1{width:420px;height:420px}.r2{width:600px;height:600px;border-style:dashed;opacity:.5}
+.hud{position:absolute;font-size:11px;letter-spacing:.2em;color:var(--brass);text-transform:uppercase}
+.scrollhint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:.3em;color:var(--mut);text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:10px}
+.scrollhint i{width:1px;height:50px;background:linear-gradient(var(--brass),transparent);animation:drip 1.6s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr}
+  .cart-stage{position:absolute;inset:0;opacity:.25;z-index:-1}
+  .r1{width:280px;height:280px}.r2{width:380px;height:380px}
+}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);padding:26px 0;overflow:hidden;white-space:nowrap;background:var(--bg2)}
+.marquee .track{display:inline-flex;gap:60px;animation:mq 28s linear infinite;font-size:48px;color:var(--mut)}
+.marquee .track span{display:inline-flex;align-items:center;gap:60px}
+.marquee .track span::after{content:"✦";color:var(--brass);font-size:22px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* manifesto */
+.manifesto{padding:180px 0}
+.manifesto p{font-size:clamp(30px,4.6vw,68px);line-height:1.08;font-weight:500;letter-spacing:-.02em}
+.manifesto p .w{opacity:.12;transition:none}
+.eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--brass)}
+
+/* horizontal categories */
+.hz{height:100vh;overflow:hidden;position:relative}
+.hz .head{position:absolute;top:110px;left:0;right:0;z-index:2}
+.hz .track{display:flex;gap:28px;height:100%;align-items:center;padding:0 8vw;width:max-content}
+.cat{width:min(440px,80vw);height:60vh;border:1px solid var(--line);background:linear-gradient(160deg,#18181b,#0d0d0f);position:relative;overflow:hidden;padding:32px;display:flex;flex-direction:column;justify-content:space-between;border-radius:4px;flex-shrink:0;margin-top:60px}
+.cat .num{font-size:14px;color:var(--brass);letter-spacing:.2em}
+.cat .big{position:absolute;right:-20px;bottom:40px;font-size:220px;color:transparent;-webkit-text-stroke:1px #2c2c30;transition:-webkit-text-stroke-color .4s,transform .6s}
+.cat:hover .big{-webkit-text-stroke-color:var(--brass);transform:translateX(-14px)}
+.cat h3{font-size:64px;position:relative}
+.cat p{color:var(--mut);font-size:14px;line-height:1.6;max-width:280px;position:relative}
+.cat .arrow{position:relative;width:52px;height:52px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.cat:hover .arrow{background:var(--brass);border-color:var(--brass);color:var(--bg)}
+@media(max-width:768px){
+  .hz{height:auto;padding:120px 0 60px}
+  .hz .head{position:static;margin-bottom:30px}
+  .hz .track{flex-direction:column;width:auto;padding:0 16px;height:auto}
+  .cat{width:100%;height:340px;margin:0}
+}
+
+/* catalog */
+.catalog{padding:160px 0 120px}
+.sec-title{font-size:clamp(56px,8vw,120px);margin-bottom:40px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px}
+.filters button{padding:10px 18px;border:1px solid var(--line);border-radius:30px;font-size:13px;color:var(--mut);transition:.25s}
+.filters button.on,.filters button:hover{border-color:var(--brass);color:var(--txt)}
+.filters button.on{background:var(--brass);color:var(--bg)}
+.grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.card{border:1px solid var(--line);background:var(--bg2);border-radius:4px;overflow:hidden;transform-style:preserve-3d;transition:border-color .3s;will-change:transform}
+.card:hover{border-color:#3d3a30}
+.card .img{aspect-ratio:4/3;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 60%,#232327,#0e0e10 70%);display:grid;place-items:center}
+.card .img .cal{font-family:"Bebas Neue";font-size:120px;color:transparent;-webkit-text-stroke:1px #3a3a3f;transition:transform .6s,-webkit-text-stroke-color .4s}
+.card:hover .img .cal{transform:scale(1.08);-webkit-text-stroke-color:var(--brass)}
+.card .img .tag{position:absolute;top:14px;left:14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--line);padding:6px 10px;border-radius:20px;background:rgba(0,0,0,.4)}
+.card .img .ph{position:absolute;bottom:12px;right:14px;font-size:10px;color:#55545a;letter-spacing:.1em;text-transform:uppercase}
+.card .info{padding:22px}
+.card .brand{font-size:11px;color:var(--brass);letter-spacing:.2em;text-transform:uppercase}
+.card h4{font-size:20px;font-weight:600;margin:6px 0 8px}
+.card .spec{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:18px}
+.card .add{width:100%;padding:13px;border:1px solid var(--line);font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-radius:2px;transition:.25s}
+.card .add:hover{background:var(--brass);border-color:var(--brass);color:var(--bg)}
+.card .add.ok{background:transparent;border-color:var(--brass);color:var(--brass)}
+
+/* steps */
+.steps{padding:140px 0;background:var(--bg2);border-block:1px solid var(--line)}
+.steps .layout{display:grid;grid-template-columns:1fr 1.3fr;gap:80px}
+.steps .sticky{position:sticky;top:140px;align-self:start}
+.steps .sticky p{color:var(--mut);line-height:1.7;margin-top:20px;max-width:380px}
+.tl{position:relative;padding-left:60px}
+.tl .line{position:absolute;left:18px;top:0;bottom:0;width:1px;background:var(--line)}
+.tl .line i{position:absolute;inset:0;background:var(--brass);transform-origin:top;transform:scaleY(0)}
+.step{position:relative;padding-bottom:70px}
+.step .dot{position:absolute;left:-52px;top:0;width:22px;height:22px;border-radius:50%;border:1px solid var(--brass);background:var(--bg2);display:grid;place-items:center}
+.step .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--brass)}
+.step .n{font-size:13px;color:var(--brass);letter-spacing:.2em}
+.step h4{font-size:44px;margin:8px 0 12px}
+.step p{color:var(--mut);line-height:1.7;font-size:15px;max-width:520px}
+@media(max-width:900px){.steps .layout{grid-template-columns:1fr;gap:40px}.steps .sticky{position:static}}
+
+/* stats */
+.stats{padding:120px 0}
+.stats .row{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.stat{padding:40px 20px 0 0;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat .v{font-size:clamp(56px,7vw,110px)}
+.stat .l{color:var(--mut);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:800px){.stats .row{grid-template-columns:1fr 1fr}.stat{border-right:0;border-bottom:1px solid var(--line);padding-bottom:30px}}
+
+/* cta */
+.cta{padding:160px 0;text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(70px,13vw,220px)}
+.cta p{color:var(--mut);margin:24px auto 40px;max-width:480px;line-height:1.7}
+
+footer{border-top:1px solid var(--line);padding:60px 0 40px;font-size:13px;color:var(--mut)}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:50px}
+footer h5{color:var(--txt);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px;font-weight:600}
+footer li{list-style:none;margin-bottom:8px}
+footer .legal{border-top:1px solid var(--line);padding-top:24px;line-height:1.7;font-size:12px}
+@media(max-width:800px){footer .cols{grid-template-columns:1fr}}
+
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;opacity:0;pointer-events:none;transition:.3s}
+.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--bg2);border-left:1px solid var(--line);z-index:121;transform:translateX(100%);transition:transform .5s cubic-bezier(.7,0,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.drawer header h3{font-size:36px}
+.drawer .items{flex:1;overflow:auto;padding:16px 26px}
+.drawer .it{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);gap:10px}
+.drawer .it small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.drawer .it button{color:var(--mut);font-size:20px}
+.drawer .empty{color:var(--mut);padding:40px 0;text-align:center;font-size:14px}
+.drawer form{padding:22px 26px;border-top:1px solid var(--line);display:grid;gap:10px}
+.drawer input,.drawer select{width:100%;padding:13px 14px;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:14px;border-radius:2px}
+.drawer .note{font-size:11px;color:var(--mut);line-height:1.5}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--brass);color:var(--bg);padding:14px 22px;font-weight:600;font-size:14px;border-radius:2px;z-index:130;transition:transform .4s cubic-bezier(.7,0,.2,1)}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body class="pre">
+<div class="grain"></div>
+<div class="cursor" id="cursor"><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="1"><circle cx="22" cy="22" r="14"/><path d="M22 2v10M22 32v10M2 22h10M32 22h10"/><circle cx="22" cy="22" r="1.5" fill="#fff"/></svg></div>
+
+<div class="loader" id="loader"><div class="count display" id="count">0</div><div class="bar" id="bar"></div></div>
+
+<div class="gate" id="gate"><div class="box">
+  <div class="eyebrow" style="justify-content:center">Acesso restrito</div>
+  <h3 class="display">Você tem 25 anos ou mais?</h3>
+  <p>Este site apresenta produtos controlados. A aquisição depende de autorização dos órgãos competentes (Exército / Polícia Federal), conforme a Lei 10.826/2003 e regulamentação vigente.</p>
+  <div class="row"><button class="btn" id="gateYes"><span>Sim, entrar</span></button><a class="btn ghost" href="https://www.google.com"><span>Não</span></a></div>
+</div></div>
+
+<nav id="nav"><div class="wrap">
+  <a href="#" class="logo display"><i></i>CALIBRE</a>
+  <ul><li><a href="#categorias">Categorias</a></li><li><a href="#catalogo">Catálogo</a></li><li><a href="#como-comprar">Como comprar</a></li><li><a href="#contato">Contato</a></li></ul>
+  <button class="qbtn" id="openQ">Orçamento <b id="qcount">0</b></button>
+</div></nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="grid"></div><div class="glow"></div>
+  <div class="wrap">
+    <div class="copy">
+      <div class="eyebrow h-el">Loja autorizada · Produtos controlados</div>
+      <div class="slides display" id="slides">
+        <h1 class="sl"><span class="ln"><span>Precisão</span></span><span class="ln"><span class="outline">em cada</span></span><span class="ln"><span class="brass">disparo.</span></span></h1>
+        <div class="sl"><span class="ln"><span>Potência</span></span><span class="ln"><span class="outline">sob</span></span><span class="ln"><span class="brass">controle.</span></span></div>
+        <div class="sl"><span class="ln"><span>Confiança</span></span><span class="ln"><span class="outline">em cada</span></span><span class="ln"><span class="brass">recarga.</span></span></div>
+        <div class="sl"><span class="ln"><span>Tudo</span></span><span class="ln"><span class="outline">dentro da</span></span><span class="ln"><span class="brass">lei.</span></span></div>
+      </div>
+      <p class="sub h-el">Armas, munições e acessórios das melhores marcas, com assessoria completa na documentação. Tudo 100% dentro da lei.</p>
+      <div class="ctas h-el"><a href="#catalogo" class="btn"><span>Ver catálogo</span></a><a href="#como-comprar" class="btn ghost"><span>Como comprar</span></a></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="hudbox h-el"><div class="hud-l">Munição</div><div class="hud-n display" id="ammo">03</div><div class="hud-s" id="ammoS">Pronta</div></div>
+      <div class="pg" id="pg" role="img" aria-label="Pistola Glock 17 animada">
+        <span class="pg-pt" id="ptPivot" style="left:78%;top:62%"></span><span class="pg-pt" id="ptBore" style="left:78%;top:12.6%"></span>
+        <div class="pg-in" id="pgIn">
+          <div class="pg-barrel"></div>
+          <div class="pg-mag" id="pgMag"><i></i><img src="assets/img/glock17.webp" alt=""></div>
+          <img class="pg-frame" src="assets/img/glock17.webp" alt="">
+          <img class="pg-slide" id="pgSlide" src="assets/img/glock17.webp" alt="">
+          <span class="pg-pt" id="ptMuzzle" style="left:6.8%;top:12.6%"></span>
+          <span class="pg-pt" id="ptBack" style="left:40%;top:12.6%"></span>
+          <span class="pg-pt" id="ptPort" style="left:40%;top:5.5%"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <canvas class="fxc" id="fx2d"></canvas><canvas class="fxc" id="fx3d"></canvas>
+  <div class="prog h-el"><span id="progN">01</span> / 04<i><b id="progB"></b></i></div>
+  <div class="scrollhint">Role para disparar · clique para atirar<i></i></div>
+</section>
+
+<div class="marquee"><div class="track display" id="mq"></div></div>
+
+<!-- DISPARO / RECARGA (vídeo real controlado pela rolagem) -->
+<section class="cine" id="disparo">
+  <video class="bgvid" id="vShot" muted playsinline preload="auto" src="assets/video/disparo.mp4"></video>
+  <video class="bgvid" id="vLoad" muted playsinline preload="auto" src="assets/video/recarga.mp4"></video>
+  <div class="shade"></div><div class="shot" id="cineShot"></div>
+  <div class="cap capA"><div class="eyebrow">01 · Disparo</div><h2 class="display">Cada tiro<br>conta.</h2><p>Armas de procedência, com nota fiscal e registro. Você escolhe, a gente cuida da documentação.</p></div>
+  <div class="cap capB"><div class="eyebrow">02 · Recarga</div><h2 class="display">Munição<br>certificada.</h2><p>Calibres permitidos, dentro dos limites da sua categoria (CAC, defesa ou colecionador).</p></div>
+</section>
+
+<!-- ANATOMIA DA MUNIÇÃO -->
+<section class="anat" id="anatomia"><div class="wrap anat-grid">
+  <div>
+    <div class="eyebrow">Munições</div>
+    <h2 class="display sec-title">Anatomia de<br><span class="brass">um cartucho.</span></h2>
+    <p class="anat-p">Trabalhamos com munições originais de fábrica e insumos para recarga, sempre com procedência, nota fiscal e dentro das cotas permitidas para o seu perfil.</p>
+  </div>
+  <svg viewBox="0 -40 460 540" role="img" aria-label="Cartucho em vista explodida">
+    <defs>
+      <linearGradient id="gBrass" x1="0" x2="1"><stop offset="0" stop-color="#6e5420"/><stop offset=".35" stop-color="#f0d38a"/><stop offset=".55" stop-color="#c9a24a"/><stop offset="1" stop-color="#4f3b14"/></linearGradient>
+      <linearGradient id="gCop" x1="0" x2="1"><stop offset="0" stop-color="#5a2a14"/><stop offset=".4" stop-color="#e59a6c"/><stop offset=".6" stop-color="#b8643a"/><stop offset="1" stop-color="#3d1b0b"/></linearGradient>
+    </defs>
+    <g id="anat">
+      <g id="powder"></g>
+      <g transform="translate(140 50)">
+        <g id="aBullet"><path d="M35 150 C35 70 52 30 70 8 C88 30 105 70 105 150 Z" fill="url(#gCop)"/><path d="M52 60 C56 40 62 26 70 14" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+        <g id="aCase">
+          <rect x="31" y="148" width="78" height="222" rx="3" fill="url(#gBrass)"/>
+          <rect x="31" y="148" width="78" height="10" fill="#000" opacity=".25"/>
+          <rect x="35" y="352" width="70" height="10" fill="#000" opacity=".35"/>
+          <rect x="27" y="362" width="86" height="22" rx="2" fill="url(#gBrass)"/>
+          <rect x="56" y="384" width="28" height="5" rx="1" fill="#c8c8cc"/>
+          <text x="70" y="270" fill="#000" opacity=".25" font-family="Bebas Neue" font-size="22" text-anchor="middle" transform="rotate(-90 70 270)">CALIBRE · 9MM</text>
+        </g>
+      </g>
+    </g>
+    <g font-family="Inter,sans-serif">
+      <g class="lbl"><line x1="254" y1="70" x2="300" y2="70" stroke="#c9a24a"/><circle cx="254" cy="70" r="3" fill="#c9a24a"/><text x="310" y="72" font-family="Bebas Neue" font-size="30" fill="#ecebe6">Projétil</text><text x="310" y="90" font-size="11" fill="#8d8c86">Núcleo de chumbo encamisado</text></g>
+      <g class="lbl"><line x1="244" y1="186" x2="300" y2="186" stroke="#c9a24a"/><circle cx="244" cy="186" r="3" fill="#c9a24a"/><text x="310" y="188" font-family="Bebas Neue" font-size="30" fill="#ecebe6">Pólvora</text><text x="310" y="206" font-size="11" fill="#8d8c86">Propelente de queima controlada</text></g>
+      <g class="lbl"><line x1="252" y1="340" x2="300" y2="340" stroke="#c9a24a"/><circle cx="252" cy="340" r="3" fill="#c9a24a"/><text x="310" y="342" font-family="Bebas Neue" font-size="30" fill="#ecebe6">Estojo</text><text x="310" y="360" font-size="11" fill="#8d8c86">Latão de alta resistência</text></g>
+      <g class="lbl"><line x1="224" y1="477" x2="300" y2="477" stroke="#c9a24a"/><circle cx="224" cy="477" r="3" fill="#c9a24a"/><text x="310" y="479" font-family="Bebas Neue" font-size="30" fill="#ecebe6">Espoleta</text><text x="310" y="497" font-size="11" fill="#8d8c86">Inicia a ignição</text></g>
+    </g>
+  </svg>
+</div></section>
+
+<!-- MANIFESTO -->
+<section class="manifesto"><div class="wrap">
+  <div class="eyebrow">Sobre nós</div>
+  <p id="manifesto">Mais de 15 anos atendendo atiradores, caçadores e colecionadores com responsabilidade. Não vendemos só produtos — orientamos cada etapa para que você compre com segurança e dentro da lei.</p>
+</div></section>
+
+<!-- CATEGORIES -->
+<section class="hz" id="categorias">
+  <div class="head"><div class="wrap"><div class="eyebrow">Categorias</div></div></div>
+  <div class="track" id="hztrack"></div>
+</section>
+
+<!-- CATALOG -->
+<section class="catalog" id="catalogo"><div class="wrap">
+  <div class="eyebrow">Catálogo</div>
+  <h2 class="display sec-title rv">Escolha. <span class="brass">Solicite.</span></h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid-p" id="grid"></div>
+</div></section>
+
+<!-- STEPS -->
+<section class="steps" id="como-comprar"><div class="wrap layout">
+  <div class="sticky">
+    <div class="eyebrow">Como comprar</div>
+    <h2 class="display sec-title" style="margin:0">Legal do<br><span class="brass">início ao fim.</span></h2>
+    <p>Cuidamos da burocracia junto com você. Nossa equipe orienta cada etapa do processo, do primeiro contato até a entrega autorizada.</p>
+  </div>
+  <div class="tl"><div class="line"><i id="tlfill"></i></div>
+    <div class="step"><div class="dot"></div><div class="n">01</div><h4 class="display">Solicite o orçamento</h4><p>Escolha os produtos no catálogo e envie seu pedido. Retornamos pelo WhatsApp com valores e disponibilidade.</p></div>
+    <div class="step"><div class="dot"></div><div class="n">02</div><h4 class="display">Análise da documentação</h4><p>Verificamos seu perfil: CAC (CR no Exército / SIGMA) ou posse para defesa pessoal (Polícia Federal / SINARM).</p></div>
+    <div class="step"><div class="dot"></div><div class="n">03</div><h4 class="display">Autorização de compra</h4><p>Auxiliamos na emissão da autorização junto ao órgão competente, com laudos psicológico e de capacidade técnica em dia.</p></div>
+    <div class="step"><div class="dot"></div><div class="n">04</div><h4 class="display">Registro e entrega</h4><p>Com o registro emitido (CRAF), você retira o produto na loja, com toda a documentação regularizada.</p></div>
+  </div>
+</div></section>
+
+<!-- STATS -->
+<section class="stats"><div class="wrap"><div class="row">
+  <div class="stat"><div class="v display" data-to="15">0</div><div class="l">Anos de mercado</div></div>
+  <div class="stat"><div class="v display" data-to="4800">0</div><div class="l">Clientes atendidos</div></div>
+  <div class="stat"><div class="v display" data-to="30">0</div><div class="l">Marcas parceiras</div></div>
+  <div class="stat"><div class="v display" data-to="100" data-suf="%">0</div><div class="l">Dentro da lei</div></div>
+</div></div></section>
+
+<!-- CTA -->
+<section class="cta" id="contato"><div class="wrap">
+  <div class="eyebrow" style="justify-content:center">Fale com a gente</div>
+  <h2 class="display rv">Pronto para<br><span class="brass">o próximo nível?</span></h2>
+  <p>Atendimento personalizado com especialistas. Tire dúvidas sobre produtos, calibres e documentação.</p>
+  <a class="btn" href="https://wa.me/5500000000000" target="_blank" rel="noopener"><span>Chamar no WhatsApp</span></a>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="logo display" style="margin-bottom:14px"><i></i>CALIBRE</div><p style="max-width:320px;line-height:1.7">Armas, munições e acessórios. Loja física autorizada — venda somente presencial, mediante documentação.</p></div>
+    <div><h5>Loja</h5><ul><li>Rua Exemplo, 123 — Centro</li><li>Cidade / UF</li><li>Seg a Sex · 9h às 18h</li></ul></div>
+    <div><h5>Contato</h5><ul><li>(00) 00000-0000</li><li>contato@sualoja.com.br</li><li>@sualoja</li></ul></div>
+  </div>
+  <div class="legal">CNPJ 00.000.000/0001-00 · Registro de comerciante de PCE nº 000000 — Exército Brasileiro.<br>Este site não realiza vendas. A aquisição de armas de fogo e munições é restrita e depende de autorização dos órgãos competentes, nos termos da Lei 10.826/2003 e regulamentação vigente. Imagens meramente ilustrativas. Foto da pistola: “Glock 17 Gen 5” (Wikimedia Commons), licença CC BY 2.0.</div>
+</div></footer>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer">
+  <header><h3 class="display">Seu orçamento</h3><button id="closeQ" style="font-size:28px">×</button></header>
+  <div class="items" id="qitems"></div>
+  <form id="qform">
+    <input required name="nome" placeholder="Nome completo">
+    <input required name="cidade" placeholder="Cidade / UF">
+    <select required name="perfil">
+      <option value="">Seu perfil</option>
+      <option>CAC (tenho CR)</option>
+      <option>Posse — defesa pessoal</option>
+      <option>Ainda não tenho documentação — quero orientação</option>
+    </select>
+    <button class="btn" type="submit" style="justify-content:center"><span>Enviar pelo WhatsApp</span></button>
+    <p class="note">O orçamento não constitui venda. A compra só é concluída presencialmente, com autorização emitida.</p>
+  </form>
+</aside>
+<div class="toast" id="toast">Adicionado ao orçamento</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+const WHATS = "5500000000000"; // número da loja
+history.scrollRestoration="manual";
+
+/* ---------- dados ---------- */
+const CATS = [
+  {k:"Pistolas",big:"9MM",d:"Modelos compactos e full size para defesa e tiro esportivo."},
+  {k:"Revólveres",big:".38",d:"Confiabilidade clássica em diversos calibres."},
+  {k:"Carabinas",big:"5.56",d:"Precisão e versatilidade para o tiro esportivo."},
+  {k:"Espingardas",big:"12GA",d:"Calibres 12, 20 e 36 para caça e esporte."},
+  {k:"Munições",big:"CBC",d:"Munições originais e para recarga, em diversos calibres."},
+  {k:"Acessórios",big:"+",d:"Coldres, miras, maletas, limpeza e proteção."}
+];
+const PRODUCTS = [
+  {n:"Pistola G2C",b:"Taurus",c:"Pistolas",cal:"9mm",s:"Capacidade 12+1 · Cano 3,2\""},
+  {n:"Pistola TS9",b:"Taurus",c:"Pistolas",cal:"9mm",s:"Capacidade 17+1 · Striker"},
+  {n:"Pistola G19 Gen5",b:"Glock",c:"Pistolas",cal:"9mm",s:"Capacidade 15+1 · Compacta"},
+  {n:"Revólver RT 856",b:"Taurus",c:"Revólveres",cal:".38",s:"6 tiros · Cano 2\""},
+  {n:"Carabina T4",b:"Taurus",c:"Carabinas",cal:"5.56",s:"Semiautomática · Uso restrito (CAC)"},
+  {n:"Espingarda Pump 12",b:"CBC",c:"Espingardas",cal:"12",s:"Ação por bombeamento · 7 tiros"},
+  {n:"Munição 9mm FMJ 124gr",b:"CBC",c:"Munições",cal:"9mm",s:"Caixa com 50 unidades"},
+  {n:"Munição .38 SPL EXPO",b:"CBC",c:"Munições",cal:".38",s:"Caixa com 50 unidades"},
+  {n:"Coldre Kydex IWB",b:"Acessório",c:"Acessórios",cal:"+",s:"Compatível com diversos modelos"}
+];
+
+/* ---------- loader + gate ---------- */
+const gate = document.getElementById("gate");
+function startIntro(){
+  const o={v:0};
+  gsap.to(o,{v:100,duration:1.6,ease:"power2.inOut",onUpdate(){document.getElementById("count").textContent=Math.round(o.v);document.getElementById("bar").style.width=o.v+"%"},
+    onComplete(){gsap.to("#loader",{yPercent:-100,duration:.9,ease:"expo.inOut",onComplete(){
+      let ok=false; try{ok=localStorage.getItem("age_ok")==="1"}catch(e){}
+      if(ok) heroIn(); else gate.classList.add("on");
+    }})}});
+}
+document.getElementById("gateYes").onclick=()=>{try{localStorage.setItem("age_ok","1")}catch(e){} gate.classList.remove("on"); heroIn();};
+
+/* espera página + 3D prontos antes do 1º tiro automático (evita travada) */
+function heroReady(){
+  const load=document.readyState==="complete"?Promise.resolve():new Promise(r=>addEventListener("load",r,{once:true}));
+  const b3d=window.brass?Promise.resolve():new Promise(r=>addEventListener("brass-ready",r,{once:true}));
+  const raf2=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  return Promise.race([Promise.all([load,b3d]),wait(4)]).then(()=>wait(.25)).then(raf2);
+}
+function heroIn(){
+  document.body.classList.remove("pre");
+  const tl=gsap.timeline();
+  tl.from("#slides .sl:first-child .ln > span",{yPercent:115,duration:1.1,stagger:.12,ease:"expo.out"})
+    .from(".h-el",{y:30,opacity:0,duration:.8,stagger:.1,ease:"power3.out"},"-=.7")
+    .from("#stage",{x:260,opacity:0,duration:1.4,ease:"expo.out"},"-=1.2")
+    .add(()=>heroReady().then(()=>act(fire)),"+=.3");
+}
+
+/* ---------- smooth scroll ---------- */
+gsap.registerPlugin(ScrollTrigger);
+if(window.Lenis){
+  const lenis=window.lenis=new Lenis({lerp:.09});
+  lenis.on("scroll",ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000)); gsap.ticker.lagSmoothing(0);
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener("click",e=>{const h=a.getAttribute("href");if(h.length>1){e.preventDefault();lenis.scrollTo(h,{offset:-60})}}));
+}
+
+/* ---------- nav ---------- */
+ScrollTrigger.create({start:80,onUpdate:s=>document.getElementById("nav").classList.toggle("solid",s.scroll()>80)});
+
+/* ---------- cursor ---------- */
+const cur=document.getElementById("cursor");
+const cx=gsap.quickTo(cur,"x",{duration:.25,ease:"power3"}),cy=gsap.quickTo(cur,"y",{duration:.25,ease:"power3"});
+window.addEventListener("mousemove",e=>{cx(e.clientX);cy(e.clientY)});
+document.addEventListener("mouseover",e=>cur.classList.toggle("big",!!e.target.closest("a,button,.card,.cat")));
+
+/* ---------- hero: Glock (foto em camadas) + clarão, fumaça e estojos ---------- */
+const NS="http://www.w3.org/2000/svg", $=s=>document.querySelector(s);
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+let rounds=3, locked=false;
+const MAXR=15;
+const wait=s=>new Promise(r=>setTimeout(r,s*1000));
+function hud(st,warn){
+  $("#ammo").textContent=String(rounds).padStart(2,"0");
+  const s=$("#ammoS"); s.textContent=st; s.classList.toggle("warn",!!warn);
+  gsap.fromTo("#ammo",{scale:1.3},{scale:1,duration:.4,ease:"back.out(3)",transformOrigin:"0% 50%"});
+}
+const heroEl=$("#hero");
+gsap.to("#pg",{y:-10,duration:2.8,yoyo:true,repeat:-1,ease:"sine.inOut"});
+/* mira: o cano gira até apontar para o cursor; o tiro acerta o ponto mirado */
+gsap.set("#pg",{transformOrigin:"78% 62%"});
+const aimR=gsap.quickTo("#pg","rotation",{duration:.35,ease:"power3"});
+const RMIN=-38,RMAX=38;
+function aimAt(x,y){
+  const P=$("#ptPivot").getBoundingClientRect(),B=$("#ptBore").getBoundingClientRect();
+  const h=Math.hypot(B.left-P.left,B.top-P.top),dx=x-P.left,dy=y-P.top,D=Math.hypot(dx,dy);
+  if(D<h*1.2)return null;
+  let r=Math.atan2(dy,dx)-Math.PI-Math.asin(h/D); r=Math.atan2(Math.sin(r),Math.cos(r))*180/Math.PI;
+  return{deg:gsap.utils.clamp(RMIN,RMAX,r),ok:r>=RMIN&&r<=RMAX};
+}
+addEventListener("mousemove",e=>{const h=heroEl.getBoundingClientRect();if(e.clientY<h.top||e.clientY>h.bottom)return;
+  const a=aimAt(e.clientX,e.clientY);if(a)aimR(a.deg)});
+
+/* pontos da arma em coordenadas do hero (já com recuo/rotação aplicados) */
+function pt(id){const h=heroEl.getBoundingClientRect(),r=$(id).getBoundingClientRect();return{x:r.left-h.left,y:r.top-h.top}}
+
+/* canvas 2D: clarão, faíscas e fumaça */
+const FX=(()=>{
+  const cv=$("#fx2d"), cx=cv.getContext("2d"); let W=0,H=0,dpr=1;
+  function size(){dpr=Math.min(devicePixelRatio,2);W=heroEl.clientWidth;H=heroEl.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+  new ResizeObserver(size).observe(heroEl); size();
+  // sprite de fumaça (macio, com textura)
+  const sp=document.createElement("canvas"); sp.width=sp.height=128; const sx=sp.getContext("2d");
+  for(let i=0;i<14;i++){const x=64+(Math.random()-.5)*40,y=64+(Math.random()-.5)*40,r=22+Math.random()*30;
+    const g=sx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,"rgba(165,163,158,.10)");g.addColorStop(1,"rgba(165,163,158,0)");sx.fillStyle=g;sx.fillRect(0,0,128,128)}
+  const smoke=[], sparks=[], flashes=[], tracers=[], holes=[];
+  function hit(m,t){
+    tracers.push({x0:m.x,y0:m.y,x1:t.x,y1:t.y,t:0,life:.1});
+    setTimeout(()=>{
+      holes.push({x:t.x,y:t.y,t:0,life:7,r:3.6+Math.random()*1.6,cr:Array.from({length:5+(Math.random()*3|0)},()=>[Math.random()*6.28,14+Math.random()*26])});
+      if(holes.length>24)holes.shift();
+      const dx=m.x-t.x,dy=m.y-t.y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+      for(let i=0;i<16;i++){const sp=180+Math.random()*620,a=(Math.random()-.5)*2.4;
+        sparks.push({x:t.x,y:t.y,vx:(ux*Math.cos(a)-uy*Math.sin(a))*sp,vy:(uy*Math.cos(a)+ux*Math.sin(a))*sp,t:0,life:.1+Math.random()*.25})}
+      for(let i=0;i<7;i++)smoke.push({x:t.x,y:t.y,vx:ux*(40+Math.random()*120)+(Math.random()-.5)*60,vy:uy*(40+Math.random()*120)-20,r:3+Math.random()*4,g:12+Math.random()*16,a:.26,t:0,life:1.2+Math.random()*1.2,rot:Math.random()*6,vr:Math.random()-.5,seed:Math.random()*99});
+    },40);
+  }
+  function shot(m,dir){
+    const [dx,dy]=dir, nx=-dy, ny=dx;
+    flashes.push({x:m.x,y:m.y,dx,dy,nx,ny,t:0,life:.075,s:.8+Math.random()*.4,rot:Math.random()*6});
+    for(let i=0;i<18;i++){const sp=500+Math.random()*1100,a=(Math.random()-.5)*.5;
+      sparks.push({x:m.x,y:m.y,vx:(dx*Math.cos(a)-dy*Math.sin(a))*sp,vy:(dy*Math.cos(a)+dx*Math.sin(a))*sp,t:0,life:.08+Math.random()*.18})}
+    for(let i=0;i<16;i++){const f=Math.random(),sp=60+Math.random()*520*(1-f*.6);
+      smoke.push({x:m.x+dx*f*40,y:m.y+dy*f*40,vx:dx*sp+(Math.random()-.5)*60,vy:dy*sp+(Math.random()-.5)*60-20,
+        r:5+Math.random()*8,g:14+Math.random()*26,a:.22+Math.random()*.2,t:0,life:2.2+Math.random()*2.2,rot:Math.random()*6,vr:(Math.random()-.5)*1.2,seed:Math.random()*99})}
+  }
+  function puff(p,n=8,up=1){
+    for(let i=0;i<n;i++)smoke.push({x:p.x,y:p.y,vx:40+Math.random()*80,vy:-40*up-Math.random()*90,r:3+Math.random()*4,g:10+Math.random()*14,a:.3,t:0,life:1.6+Math.random()*1.4,rot:Math.random()*6,vr:(Math.random()-.5),seed:Math.random()*99})
+  }
+  let last=performance.now(), live=true;
+  new IntersectionObserver(e=>live=e[0].isIntersecting).observe(heroEl);
+  function frame(now){
+    const dt=Math.min((now-last)/1000,.05); last=now;
+    if(live){
+      cx.clearRect(0,0,W,H);
+      cx.globalCompositeOperation="source-over";
+      // marcas de impacto
+      for(let i=holes.length-1;i>=0;i--){const o=holes[i];o.t+=dt;if(o.t>o.life){holes.splice(i,1);continue}
+        cx.globalAlpha=Math.min(1,(o.life-o.t)/1.5); cx.save(); cx.translate(o.x,o.y);
+        cx.strokeStyle="rgba(235,228,212,.55)"; cx.lineWidth=1; cx.beginPath();
+        for(const [a,l] of o.cr){cx.moveTo(Math.cos(a)*o.r,Math.sin(a)*o.r);cx.lineTo(Math.cos(a+.18)*l*.55,Math.sin(a+.18)*l*.55);cx.lineTo(Math.cos(a)*l,Math.sin(a)*l)}
+        cx.stroke();
+        let g=cx.createRadialGradient(0,0,0,0,0,o.r*3.2); g.addColorStop(0,"rgba(0,0,0,.95)"); g.addColorStop(.3,"rgba(8,8,8,.9)"); g.addColorStop(.42,"rgba(225,215,195,.6)"); g.addColorStop(1,"rgba(0,0,0,0)");
+        cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,o.r*3.2,0,7); cx.fill();
+        const e=1-o.t/1.4; if(e>0){cx.globalCompositeOperation="lighter"; g=cx.createRadialGradient(0,0,0,0,0,o.r*2.6); g.addColorStop(0,`rgba(255,175,70,${.9*e})`); g.addColorStop(1,"rgba(255,80,0,0)");
+          cx.fillStyle=g; cx.beginPath(); cx.arc(0,0,o.r*2.6,0,7); cx.fill(); cx.globalCompositeOperation="source-over"}
+        cx.restore()}
+      cx.globalAlpha=1;
+      // fumaça
+      for(let i=smoke.length-1;i>=0;i--){const s=smoke[i]; s.t+=dt; if(s.t>s.life){smoke.splice(i,1);continue}
+        const k=Math.exp(-2.6*dt); s.vx*=k; s.vy=s.vy*k-28*dt;            // arrasto + sobe
+        s.vx+=Math.sin(s.t*1.7+s.seed)*14*dt;                              // turbulência
+        s.x+=s.vx*dt; s.y+=s.vy*dt; s.r+=s.g*dt*(1-s.t/s.life*.6); s.rot+=s.vr*dt;
+        const a=s.a*Math.min(1,s.t*12)*Math.pow(1-s.t/s.life,1.6);
+        cx.globalAlpha=a; cx.save(); cx.translate(s.x,s.y); cx.rotate(s.rot); cx.drawImage(sp,-s.r*1.6,-s.r*1.6,s.r*3.2,s.r*3.2); cx.restore()}
+      cx.globalAlpha=1; cx.globalCompositeOperation="lighter";
+      // clarão de boca
+      for(let i=flashes.length-1;i>=0;i--){const f=flashes[i]; f.t+=dt; if(f.t>f.life){flashes.splice(i,1);continue}
+        const k=1-f.t/f.life, L=(150+90*Math.random())*f.s*(.6+k*.6);
+        // luz quente no ambiente
+        let g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,420*f.s); g.addColorStop(0,`rgba(255,150,50,${.22*k})`); g.addColorStop(1,"rgba(255,120,30,0)");
+        cx.fillStyle=g; cx.fillRect(0,0,W,H);
+        cx.save(); cx.translate(f.x,f.y); cx.transform(f.dx,f.dy,f.nx,f.ny,0,0);
+        // cone principal
+        g=cx.createLinearGradient(0,0,L,0); g.addColorStop(0,`rgba(255,250,225,${k})`); g.addColorStop(.35,`rgba(255,200,90,${.9*k})`); g.addColorStop(1,"rgba(255,90,10,0)");
+        cx.fillStyle=g; cx.beginPath(); cx.moveTo(0,-10*f.s); cx.quadraticCurveTo(L*.35,-34*f.s,L,0); cx.quadraticCurveTo(L*.35,34*f.s,0,10*f.s); cx.fill();
+        // pétalas laterais
+        for(let j=0;j<5;j++){const a=f.rot+j*1.256, l=(40+Math.random()*50)*f.s*k;
+          cx.save(); cx.rotate(a); g=cx.createLinearGradient(0,0,l,0); g.addColorStop(0,`rgba(255,235,170,${.9*k})`); g.addColorStop(1,"rgba(255,120,20,0)");
+          cx.fillStyle=g; cx.beginPath(); cx.moveTo(0,-5); cx.lineTo(l,0); cx.lineTo(0,5); cx.fill(); cx.restore()}
+        // núcleo
+        g=cx.createRadialGradient(10,0,0,10,0,46*f.s); g.addColorStop(0,`rgba(255,255,255,${k})`); g.addColorStop(.4,`rgba(255,220,140,${.8*k})`); g.addColorStop(1,"rgba(255,140,40,0)");
+        cx.fillStyle=g; cx.beginPath(); cx.arc(10,0,46*f.s,0,7); cx.fill();
+        cx.restore()}
+      // rastro da bala
+      cx.lineCap="round";
+      for(let i=tracers.length-1;i>=0;i--){const r=tracers[i]; r.t+=dt; if(r.t>r.life){tracers.splice(i,1);continue}
+        const k=1-r.t/r.life, q=Math.min(1,r.t/r.life*2.5), hx=r.x0+(r.x1-r.x0)*q, hy=r.y0+(r.y1-r.y0)*q;
+        const g=cx.createLinearGradient(r.x0,r.y0,hx,hy); g.addColorStop(0,"rgba(255,200,120,0)"); g.addColorStop(1,`rgba(255,242,205,${k})`);
+        cx.strokeStyle=g; cx.lineWidth=2.2; cx.beginPath(); cx.moveTo(r.x0,r.y0); cx.lineTo(hx,hy); cx.stroke()}
+      // faíscas
+      for(let i=sparks.length-1;i>=0;i--){const s=sparks[i]; s.t+=dt; if(s.t>s.life){sparks.splice(i,1);continue}
+        s.vy+=600*dt; const k=1-s.t/s.life; cx.strokeStyle=`rgba(255,${180+60*k|0},90,${k})`; cx.lineWidth=1.6;
+        cx.beginPath(); cx.moveTo(s.x,s.y); s.x+=s.vx*dt; s.y+=s.vy*dt; cx.lineTo(s.x,s.y); cx.stroke()}
+      cx.globalCompositeOperation="source-over";
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return {shot,puff,hit};
+})();
+
+FX.shot({x:-4000,y:-4000},[-1,0]);   // pré-aquece o canvas de efeitos
+function muzzleDir(){const a=pt("#ptMuzzle"),b=pt("#ptBack");let dx=a.x-b.x,dy=a.y-b.y;const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
+function dry(){gsap.fromTo("#ammoS",{x:-8},{x:0,duration:.6,ease:"elastic.out(1,.3)"});gsap.fromTo("#pgSlide",{xPercent:.6},{xPercent:locked?4.7:0,duration:.15})}
+
+async function fire(tgt){
+  if(locked||rounds<=0){dry();return}
+  let aim=null;
+  if(tgt){const a=aimAt(tgt.x,tgt.y); if(a){gsap.set("#pg",{rotation:a.deg}); aimR(a.deg,a.deg); if(a.ok)aim=tgt}}
+  rounds--; const empty=rounds===0;
+  // recuo: cano sobe e a arma vai para trás (para a direita)
+  gsap.timeline().to("#pgIn",{rotation:9,x:22,duration:.05,ease:"power2.out"})
+                 .to("#pgIn",{rotation:0,x:0,duration:.7,ease:"elastic.out(1,.42)"});
+  const st=gsap.timeline().to("#pgSlide",{xPercent:4.7,duration:.04,ease:"power2.out"});
+  if(!empty) st.to("#pgSlide",{xPercent:0,duration:.07,ease:"power3.in",delay:.02});
+
+  gsap.fromTo("#pgIn",{filter:"drop-shadow(0 40px 40px rgba(0,0,0,.75)) contrast(1.08) brightness(1.45) sepia(.3)"},
+                      {filter:"drop-shadow(0 40px 40px rgba(0,0,0,.75)) contrast(1.08) brightness(1) sepia(0)",duration:.25});
+  // efeitos no próximo quadro (posição já com o recuo inicial)
+  requestAnimationFrame(()=>{
+    const m=pt("#ptMuzzle"); FX.shot(m,muzzleDir());
+    if(aim){const h=heroEl.getBoundingClientRect(); FX.hit(m,{x:aim.x-h.left,y:aim.y-h.top})}
+    setTimeout(()=>{const p=pt("#ptPort"); window.brass?.eject(p.x,p.y); FX.puff(p,6)},30);
+  });
+  gsap.fromTo("#stage",{x:-6},{x:0,duration:.45,ease:"elastic.out(1,.3)"});
+  gsap.fromTo(heroEl,{y:3},{y:0,duration:.25,ease:"power2.out"});
+  if(empty){locked=true;hud("Vazia",true)} else hud("Pronta");
+  await wait(.22);
+}
+let reloading=false;
+async function reload(){
+  if(reloading||(rounds===MAXR&&!locked))return;   // já cheia ou já recarregando: ignora
+  reloading=true; try{await doReload()}finally{reloading=false}
+}
+async function doReload(){
+  hud(locked?"Ferrolho travado":"Recarregando",locked);
+  await wait(.2);
+  hud("Recarregando");
+  await gsap.to("#pgIn",{rotation:-14,y:-10,duration:.55,ease:"power2.inOut"});
+  const m="#pgMag";
+  await wait(.1);
+  await gsap.to(m,{xPercent:7,yPercent:42,rotation:3,duration:.6,ease:"power2.in"});
+  gsap.to(m,{opacity:0,duration:.25});
+  await wait(.3);
+  gsap.set(m,{xPercent:9,yPercent:55,rotation:0,opacity:0});
+  gsap.to(m,{opacity:1,duration:.2});
+  await gsap.to(m,{xPercent:1,yPercent:6,duration:.75,ease:"power2.out"});
+  await gsap.to(m,{xPercent:0,yPercent:0,duration:.14,ease:"power3.in"});
+  gsap.fromTo("#pgIn",{y:-4},{y:-10,duration:.4,ease:"elastic.out(1,.3)"});
+  rounds=MAXR; hud("Recarregando");
+  if(locked){
+    await wait(.15);
+    await gsap.to("#pgSlide",{xPercent:0,duration:.09,ease:"power4.in"});
+    locked=false;
+    gsap.fromTo("#pgIn",{x:8},{x:0,duration:.4,ease:"elastic.out(1,.4)"});
+  }
+  await wait(.15);
+  gsap.to("#pgIn",{rotation:0,y:0,duration:1,ease:"elastic.out(1,.6)"});
+  hud("Pronta");
+  await wait(.5);
+}
+let chain=Promise.resolve(), pending=0;
+let queuedReload=0;
+function act(fn){if(pending>4)return;pending++;if(fn===reload)queuedReload++;chain=chain.then(fn).catch(console.error).then(()=>{pending--;if(fn===reload)queuedReload--})}
+const busyReload=()=>queuedReload>0||((locked||rounds<=0)&&pending>0);
+window.addEventListener("keydown",e=>{if((e.key==="r"||e.key==="R")&&!reloading&&!busyReload())act(reload)});
+
+/* textos que trocam a cada etapa */
+const slides=gsap.utils.toArray("#slides .sl"); let curSl=0;
+slides.forEach((s,i)=>{if(i)gsap.set(s.querySelectorAll(".ln > span"),{yPercent:115})});
+function show(i){
+  if(i===curSl)return; const dir=i>curSl?1:-1;
+  slides.forEach((s,j)=>{const sp=s.querySelectorAll(".ln > span");gsap.killTweensOf(sp);
+    if(j===curSl)gsap.to(sp,{yPercent:-115*dir,duration:.45,stagger:.04,ease:"power3.in"});
+    else if(j!==i)gsap.set(sp,{yPercent:115});});
+  gsap.fromTo(slides[i].querySelectorAll(".ln > span"),{yPercent:115*dir},{yPercent:0,duration:.8,stagger:.07,delay:.3,ease:"expo.out"});
+  curSl=i; $("#progN").textContent="0"+(i+1);
+}
+let step=0;
+ScrollTrigger.create({trigger:"#hero",start:"top top",end:"+=280%",pin:true,
+  onUpdate(s){
+    const p=s.progress; $("#progB").style.width=(p*100)+"%";
+    const idx=p<.15?0:p<.42?1:p<.72?2:3;
+    if(idx===step)return;
+    if(idx>step)for(let k=step+1;k<=idx;k++){
+      if(k===1)act(fire);
+      if(k===2){act(fire);act(fire);act(reload)}
+    }
+    step=idx; show(idx);
+  }});
+
+/* ---------- vídeos reais controlados pela rolagem ---------- */
+function scrubber(v){
+  const s={t:0,go(p){if(v.duration)s.t=p*(v.duration-.05)}};
+  v.pause();
+  gsap.ticker.add(()=>{ if(!v.duration||v.readyState<2) return;
+    const d=s.t-v.currentTime; if(Math.abs(d)>.01 && !v.seeking) v.currentTime+=d*.25; });
+  return s;
+}
+$("#hero").addEventListener("click",e=>{if(e.target.closest("a,button")||reloading||busyReload())return;const t={x:e.clientX,y:e.clientY};act(()=>(locked||rounds<=0)?reload():fire(t))});
+if($("#disparo")){
+  const vS=$("#vShot"), vL=$("#vLoad"), sS=scrubber(vS), sL=scrubber(vL);
+  let flashed=false;
+  gsap.set(vS,{opacity:1});
+  ScrollTrigger.create({trigger:"#disparo",start:"top top",end:"+=1200%",pin:true,
+    onUpdate(s){
+      const p=s.progress, a=Math.min(p/.2,1), b=Math.max((p-.22)/.78,0);
+      sS.go(a); sL.go(b);
+      const x=gsap.utils.clamp(0,1,(p-.19)/.035);       // troca de cena
+      gsap.set(vS,{opacity:1-x}); gsap.set(vL,{opacity:x});
+      gsap.set(".capA",{opacity:1-x*1.5,y:-x*40}); gsap.set(".capB",{opacity:x,y:(1-x)*40});
+      if(a>.3&&!flashed){flashed=true;gsap.fromTo("#cineShot",{opacity:.9},{opacity:0,duration:.5});gsap.fromTo("#disparo",{x:-10},{x:0,duration:.5,ease:"elastic.out(1,.3)"})}
+      if(a<.25)flashed=false;
+    }});
+}
+
+/* ---------- anatomia da munição ---------- */
+const pw=$("#powder");
+for(let i=0;i<46;i++)el("circle",{cx:184+Math.random()*52,cy:140+Math.random()*90,r:1.4+Math.random()*1.8,fill:["#8a7a55","#5c5240","#b39a5e"][i%3]},pw);
+gsap.timeline({scrollTrigger:{trigger:"#anatomia",start:"top top",end:"+=140%",scrub:1,pin:true}})
+  .fromTo("#anat",{rotation:-20,transformOrigin:"50% 50%"},{rotation:0,duration:.3},0)
+  .to("#aBullet",{y:-70,duration:.3},.2).to("#aCase",{y:40,duration:.3},.2)
+  .from("#powder circle",{opacity:0,scale:0,transformOrigin:"50% 50%",stagger:.004,duration:.15},.35)
+  .from(".lbl",{opacity:0,x:-24,stagger:.08,duration:.15},.5);
+
+/* ---------- marquee ---------- */
+const brands=["Taurus","CBC","Glock","Beretta","Imbel","Smith & Wesson","Rossi","Boito"];
+document.getElementById("mq").innerHTML=[...brands,...brands].map(b=>`<span>${b}</span>`).join("");
+
+/* ---------- manifesto palavra por palavra ---------- */
+const man=document.getElementById("manifesto");
+man.innerHTML=man.textContent.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
+gsap.to("#manifesto .w",{opacity:1,stagger:.05,ease:"none",scrollTrigger:{trigger:man,start:"top 80%",end:"bottom 45%",scrub:true}});
+
+/* ---------- categorias horizontais ---------- */
+const hz=document.getElementById("hztrack");
+hz.innerHTML=CATS.map((c,i)=>`<a class="cat" href="#catalogo" data-f="${c.k}"><div class="num">0${i+1} / 0${CATS.length}</div><div class="big display">${c.big}</div><div><h3 class="display">${c.k}</h3><p>${c.d}</p></div><div class="arrow">→</div></a>`).join("");
+hz.querySelectorAll(".cat").forEach(a=>a.addEventListener("click",()=>setFilter(a.dataset.f)));
+ScrollTrigger.matchMedia({"(min-width:769px)":()=>{
+  gsap.to(hz,{x:()=>-(hz.scrollWidth-innerWidth),ease:"none",scrollTrigger:{trigger:"#categorias",start:"top top",end:()=>"+="+(hz.scrollWidth-innerWidth),scrub:1,pin:true,invalidateOnRefresh:true}});
+}});
+
+/* ---------- catálogo ---------- */
+let quote=[], filter="Todos";
+const grid=document.getElementById("grid"), fl=document.getElementById("filters");
+fl.innerHTML=["Todos",...CATS.map(c=>c.k)].map(k=>`<button data-k="${k}">${k}</button>`).join("");
+fl.onclick=e=>{const b=e.target.closest("button");if(b)setFilter(b.dataset.k)};
+function setFilter(k){filter=k;render()}
+function render(){
+  fl.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===filter));
+  const list=PRODUCTS.map((p,i)=>({...p,i})).filter(p=>filter==="Todos"||p.c===filter);
+  grid.innerHTML=list.map(p=>`<div class="card"><div class="img"><span class="tag">${p.c}</span><span class="cal">${p.cal}</span><span class="ph">foto do produto</span></div>
+    <div class="info"><div class="brand">${p.b}</div><h4>${p.n}</h4><div class="spec">${p.s}</div>
+    <button class="add ${quote.includes(p.i)?"ok":""}" data-i="${p.i}">${quote.includes(p.i)?"✓ No orçamento":"Solicitar orçamento"}</button></div></div>`).join("");
+  gsap.from("#grid .card",{y:40,opacity:0,duration:.6,stagger:.06,ease:"power3.out"});
+  grid.querySelectorAll(".card").forEach(tilt);
+}
+grid.onclick=e=>{const b=e.target.closest(".add");if(!b)return;const i=+b.dataset.i;
+  if(!quote.includes(i)){quote.push(i);toast()} updateQ(); render();};
+function tilt(el){
+  if(matchMedia("(hover:none)").matches)return;
+  el.addEventListener("mousemove",e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    gsap.to(el,{rotateY:x*10,rotateX:-y*10,transformPerspective:900,duration:.4})});
+  el.addEventListener("mouseleave",()=>gsap.to(el,{rotateX:0,rotateY:0,duration:.6}));
+}
+render();
+
+/* ---------- orçamento ---------- */
+const dr=document.getElementById("drawer"),ov=document.getElementById("ov");
+const openQ=()=>{dr.classList.add("on");ov.classList.add("on")}, closeQ=()=>{dr.classList.remove("on");ov.classList.remove("on")};
+document.getElementById("openQ").onclick=openQ; document.getElementById("closeQ").onclick=closeQ; ov.onclick=closeQ;
+function updateQ(){
+  document.getElementById("qcount").textContent=quote.length;
+  gsap.fromTo("#qcount",{scale:1.6},{scale:1,duration:.4,ease:"back.out(3)"});
+  document.getElementById("qitems").innerHTML=quote.length?quote.map(i=>`<div class="it"><div>${PRODUCTS[i].n}<small>${PRODUCTS[i].b} · ${PRODUCTS[i].cal}</small></div><button data-r="${i}">×</button></div>`).join(""):`<div class="empty">Nenhum item ainda.<br>Adicione produtos pelo catálogo.</div>`;
+}
+document.getElementById("qitems").onclick=e=>{const b=e.target.closest("[data-r]");if(b){quote=quote.filter(x=>x!==+b.dataset.r);updateQ();render()}};
+document.getElementById("qform").onsubmit=e=>{
+  e.preventDefault(); const f=new FormData(e.target);
+  const itens=quote.length?quote.map(i=>`• ${PRODUCTS[i].n} (${PRODUCTS[i].cal})`).join("\n"):"• (sem itens — quero orientação)";
+  const msg=`Olá! Gostaria de um orçamento:\n${itens}\n\nNome: ${f.get("nome")}\nCidade: ${f.get("cidade")}\nPerfil: ${f.get("perfil")}`;
+  window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(msg)}`,"_blank","noopener");
+};
+function toast(){const t=document.getElementById("toast");t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)}
+updateQ();
+
+/* ---------- timeline + reveals + contadores ---------- */
+gsap.to("#tlfill",{scaleY:1,ease:"none",scrollTrigger:{trigger:".tl",start:"top 60%",end:"bottom 60%",scrub:true}});
+gsap.utils.toArray(".step").forEach(s=>gsap.from(s,{x:40,opacity:0,duration:.8,ease:"power3.out",scrollTrigger:{trigger:s,start:"top 80%"}}));
+gsap.utils.toArray(".rv").forEach(s=>gsap.from(s,{y:80,opacity:0,duration:1,ease:"expo.out",scrollTrigger:{trigger:s,start:"top 85%"}}));
+document.querySelectorAll("[data-to]").forEach(el=>{const o={v:0},to=+el.dataset.to,suf=el.dataset.suf||(to>=1000?"+":"+");
+  ScrollTrigger.create({trigger:el,start:"top 85%",once:true,onEnter:()=>gsap.to(o,{v:to,duration:2,ease:"power2.out",onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString("pt-BR")+suf})})});
+
+startIntro();
+</script>
+<!-- ===== Estojos 9 mm em 3D (Three.js): latão metálico com reflexo e física ===== -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
+const hero=document.getElementById("hero"), canvas=document.getElementById("fx3d");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+const key=new THREE.DirectionalLight(0xffd9a0,2.2); key.position.set(-1,1.2,1.5); scene.add(key);
+const rim=new THREE.DirectionalLight(0x8899ff,.8); rim.position.set(1,-.5,.6); scene.add(rim);
+let W=1,H=1; const cam=new THREE.OrthographicCamera(0,1,0,-1,-3000,3000); cam.position.z=1000;
+function size(){W=hero.clientWidth;H=hero.clientHeight;renderer.setSize(W,H,false);cam.right=W;cam.bottom=-H;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(hero); size();
+
+// perfil do estojo 9×19 mm (raio, altura) em mm
+const prof=[[0,0],[4.9,0],[4.98,.3],[4.98,.85],[4.15,1.15],[4.15,1.6],[4.96,1.95],[4.83,19.05],[4.62,19.15],[4.5,18.85],[4.5,3],[0,3]]
+  .map(([r,y])=>new THREE.Vector2(r,y-9.6));
+const geo=new THREE.LatheGeometry(prof,40);
+const primer=new THREE.CircleGeometry(2.2,24); primer.rotateX(Math.PI/2); primer.translate(0,-9.62,0);
+const brassMat=new THREE.MeshStandardMaterial({color:0xd9a845,metalness:1,roughness:.26,transparent:true});
+const primerMat=new THREE.MeshStandardMaterial({color:0xc8c2b6,metalness:1,roughness:.35,transparent:true,side:THREE.DoubleSide});
+
+const list=[]; let live=true;
+// pré-aquece: compila os shaders da cápsula já no carregamento (evita travada no 1º tiro)
+{const w=new THREE.Group(); w.add(new THREE.Mesh(geo,brassMat.clone()),new THREE.Mesh(primer,primerMat.clone()));
+ w.position.set(20,-20,0); w.scale.setScalar(.001); scene.add(w); renderer.compile(scene,cam); renderer.render(scene,cam); scene.remove(w);}
+new IntersectionObserver(e=>live=e[0].isIntersecting).observe(hero);
+const g=new THREE.Vector3(), tq=new THREE.Quaternion(), dq=new THREE.Quaternion(), ax=new THREE.Vector3();
+function eject(x,y){
+  const pg=document.getElementById("pg").getBoundingClientRect().width;
+  const s=pg*(1285/1600)/186;                    // px por mm
+  const m=new THREE.Group();
+  const bm=brassMat.clone(), pmm=primerMat.clone();
+  m.add(new THREE.Mesh(geo,bm),new THREE.Mesh(primer,pmm)); m.scale.setScalar(s);
+  m.position.set(x,-y,0);
+  m.quaternion.setFromEuler(new THREE.Euler(0,(Math.random()-.5)*.6,-Math.PI/2));
+  const k=s/3.2;
+  const c={m,bm,pmm,s,k,v:new THREE.Vector3((110+Math.random()*200)*k,(750+Math.random()*450)*k,(Math.random()-.5)*200),
+    w:new THREE.Vector3((Math.random()-.5)*14,(Math.random()-.5)*14,-(16+Math.random()*16)),
+    floor:-(H-(30+Math.random()*70)), age:0, rest:false, yaw:Math.random()*Math.PI*2};
+  scene.add(m); list.push(c);
+  if(list.length>28){const o=list.shift();scene.remove(o.m)}
+}
+window.brass={eject}; dispatchEvent(new Event("brass-ready"));
+
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05);
+  if(!live) return;
+  for(let i=list.length-1;i>=0;i--){const c=list[i]; c.age+=dt;
+    if(!c.rest){
+      c.v.y-=2900*c.k*dt;
+      c.m.position.addScaledVector(c.v,dt);
+      const wl=c.w.length(); if(wl>0){ax.copy(c.w).divideScalar(wl);dq.setFromAxisAngle(ax,wl*dt);c.m.quaternion.premultiply(dq)}
+      if(c.m.position.y<c.floor){
+        c.m.position.y=c.floor;
+        if(Math.abs(c.v.y)>140*c.k){c.v.y*=-.38;c.v.x*=.55;c.w.set((Math.random()-.5)*24,(Math.random()-.5)*24,(Math.random()-.5)*24).multiplyScalar(Math.min(1,Math.abs(c.v.y)/(400*c.k)))}
+        else{c.rest=true;c.v.y=0}
+      }
+    }else{
+      c.v.x*=Math.exp(-3.5*dt); c.m.position.x+=c.v.x*dt; c.m.position.y=c.floor;
+      tq.setFromEuler(new THREE.Euler(c.yaw*.3,c.yaw,Math.PI/2)); c.m.quaternion.slerp(tq,1-Math.exp(-14*dt));
+      c.w.multiplyScalar(Math.exp(-4*dt));
+    }
+    if(c.age>9){const o=Math.max(0,1-(c.age-9)/1.5); c.bm.opacity=c.pmm.opacity=o; if(!o){scene.remove(c.m);list.splice(i,1)}}
+  }
+  renderer.render(scene,cam);
+});
+</script>
+</body>
+</html>
